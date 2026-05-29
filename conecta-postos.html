@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conecta Postos - Controle de Obras</title>
+<meta name="theme-color" content="#f97316">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#1a1a2e;color:#fff;min-height:100vh}
+.hidden{display:none!important}
+#telaLogin{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:linear-gradient(135deg,#1a1a2e,#0d0d0d)}
+.login-box{background:#fff;border-radius:15px;padding:40px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.logo-wrap{width:120px;height:120px;margin:0 auto 20px;position:relative;display:flex;align-items:center;justify-content:center}
+.logo-hex{width:120px;height:120px;background:linear-gradient(135deg,#1a1a1a,#000);clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);position:absolute;border:3px solid #f97316}
+.logo-content{position:relative;z-index:2;text-align:center;line-height:1.1}
+.logo-content .c1{color:#fff;font-weight:900;font-size:18px}
+.logo-content .c2{color:#f97316;font-weight:900;font-size:18px;font-style:italic}
+.login-box h2{text-align:center;color:#1e293b;margin-bottom:5px}
+.login-box .sub{text-align:center;color:#f97316;font-size:12px;margin-bottom:25px}
+.login-box label{display:block;color:#1e293b;font-weight:bold;margin-bottom:5px;margin-top:15px;font-size:14px}
+.login-box input,.login-box select{width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:8px;font-size:15px}
+.login-box input:focus,.login-box select:focus{outline:none;border-color:#f97316}
+.btn-login{width:100%;background:#f97316;color:#fff;border:none;padding:14px;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:25px;transition:.3s}
+.btn-login:hover{background:#ea580c;transform:translateY(-2px)}
+.erro{background:#fef2f2;color:#991b1b;padding:10px;border-radius:8px;margin-top:15px;text-align:center;font-size:14px;display:none;border:1px solid #ef4444}
+.erro.show{display:block}
+.dica{background:#f1f5f9;padding:12px;border-radius:8px;margin-top:20px;font-size:12px;color:#475569}
+.dica b{color:#1e293b}
+.container{max-width:1500px;margin:0 auto;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.header{background:#0d0d0d;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.header-left{display:flex;align-items:center;gap:20px}
+.logo-app{width:90px;height:90px;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-app .logo-hex{width:90px;height:90px}
+.logo-app .c1{color:#fff;font-weight:900;font-size:13px}
+.logo-app .c2{color:#f97316;font-weight:900;font-size:13px;font-style:italic}
+.header-title h1{color:#fff;font-size:26px;font-weight:bold}
+.header-title .subtitle{color:#f97316;font-size:12px;letter-spacing:1px;margin-top:3px}
+.date-box{background:#fff;color:#1e293b;padding:12px 20px;border-radius:5px;font-weight:bold}
+.date-box input{border:none;border-bottom:1px solid #ccc;width:130px;text-align:center;font-weight:bold}
+.user-bar{background:#f97316;padding:8px 15px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.user-bar button{background:#0d0d0d;color:#fff;border:none;padding:6px 16px;border-radius:5px;font-weight:bold;cursor:pointer}
+.aviso-colab{background:#dbeafe;color:#1e40af;padding:12px 15px;font-weight:bold;display:flex;align-items:center;gap:10px;border-bottom:2px solid #3b82f6}
+.toolbar{padding:12px 15px;background:#f1f5f9;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn-add{background:#f97316;color:#fff;border:none;padding:10px 20px;border-radius:5px;font-weight:bold;cursor:pointer;font-size:14px;transition:.3s}
+.btn-add:hover{background:#ea580c;transform:translateY(-2px)}
+.btn-add:disabled{background:#cbd5e1;cursor:not-allowed;transform:none}
+.limite-box{display:flex;align-items:center;gap:6px;color:#1e293b;font-weight:bold;font-size:13px}
+.limite-box input{width:55px;padding:6px;border:2px solid #f97316;border-radius:4px;text-align:center;font-weight:bold}
+.info-obras{color:#1e293b;font-weight:bold;margin-left:auto}
+.table-wrapper{padding:15px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;color:#1e293b}
+th,td{border:1px solid #cbd5e1;padding:8px;text-align:center}
+thead th{background:#1e293b;color:#fff;font-size:14px;padding:10px;min-width:160px}
+.obra-header{display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-delete{background:#ef4444;color:#fff;border:none;width:22px;height:22px;border-radius:50%;cursor:pointer;font-weight:bold;font-size:14px;line-height:1;transition:.2s}
+.btn-delete:hover{background:#dc2626;transform:scale(1.15)}
+.row-label{background:#1e293b;color:#fff;font-weight:bold;font-size:12px;text-align:left;padding-left:12px;width:130px;white-space:nowrap}
+td input,td select,td textarea{width:100%;border:none;padding:6px;font-size:13px;background:transparent;font-family:Arial}
+td textarea{resize:vertical;min-height:50px}
+td input:focus,td select:focus,td textarea:focus{outline:2px solid #f97316;background:#fff7ed}
+input:disabled,select:disabled,textarea:disabled{background:#f1f5f9!important;color:#64748b!important;cursor:not-allowed!important}
+.equipe-num-input{font-weight:bold;font-size:13px!important;text-align:center}
+.equipe-row td:not(.row-label){background:#fef3c7}
+.estadia-row td:not(.row-label){background:#e0f2fe}
+.venc-row td:not(.row-label){background:#fef9e7}
+.venc-vencido{background:#fecaca!important;outline:2px solid #ef4444!important;animation:pisca 1.2s infinite;font-weight:bold;color:#991b1b!important}
+.venc-hoje{background:#fed7aa!important;outline:2px solid #f97316!important;font-weight:bold;color:#9a3412!important}
+.venc-proximo{background:#fef08a!important;font-weight:bold}
+.equipe-membros-tip{font-size:10px;color:#0369a1;margin-top:3px;font-style:italic}
+.equipe-conflito{background:#fecaca!important;outline:3px solid #ef4444!important;animation:pisca 1s infinite}
+@keyframes pisca{0%,100%{background:#fecaca!important}50%{background:#fca5a5!important}}
+.alerta-conflito{margin:0 15px 10px;padding:12px 15px;background:#fef2f2;border:2px solid #ef4444;border-radius:8px;color:#991b1b;font-weight:bold;display:none;align-items:center;gap:10px}
+.alerta-conflito.show{display:flex}
+.alerta-venc{margin:0 15px 10px;padding:12px 15px;background:#fffbeb;border:2px solid #f59e0b;border-radius:8px;color:#92400e;font-weight:bold;display:none;align-items:center;gap:10px}
+.alerta-venc.show{display:flex}
+.colab-section{padding:15px;background:#fff}
+.colab-section .section-title{background:#1e293b;color:#fff;padding:12px;text-align:center;font-weight:bold;font-size:16px;border-radius:8px 8px 0 0}
+.colab-form{background:#f1f5f9;padding:15px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;border-bottom:2px solid #e2e8f0}
+.colab-form label{display:flex;flex-direction:column;font-weight:bold;color:#1e293b;font-size:13px;flex:1;min-width:150px}
+.colab-form input,.colab-form select{padding:10px;border:2px solid #e2e8f0;border-radius:6px;font-size:14px;margin-top:4px}
+.colab-form input:focus,.colab-form select:focus{outline:none;border-color:#f97316}
+.funcao-manage{background:#fff7ed;padding:12px 15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:2px solid #fed7aa}
+.funcao-manage strong{color:#9a3412;font-size:13px}
+.funcao-manage input{padding:8px;border:2px solid #fed7aa;border-radius:6px;font-size:13px;flex:1;min-width:120px}
+.funcao-tags{display:flex;gap:6px;flex-wrap:wrap;padding:10px 15px;background:#fffbeb}
+.funcao-tag{background:#f97316;color:#fff;padding:5px 10px;border-radius:15px;font-size:12px;font-weight:bold;display:flex;align-items:center;gap:6px}
+.funcao-tag button{background:rgba(255,255,255,.4);border:none;color:#fff;width:18px;height:18px;border-radius:50%;cursor:pointer;font-weight:bold;font-size:12px;line-height:1}
+.colab-list{padding:15px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;background:#f8fafc}
+.colab-item{background:#fff;border:2px solid #e2e8f0;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;transition:.2s}
+.colab-item:hover{border-color:#f97316;transform:translateY(-2px)}
+.colab-info{flex:1}
+.colab-nome{font-weight:bold;color:#1e293b;font-size:14px}
+.colab-funcao{color:#64748b;font-size:12px}
+.colab-acoes{display:flex;gap:5px}
+.btn-edit{background:#3b82f6;color:#fff;border:none;width:26px;height:26px;border-radius:50%;cursor:pointer;font-weight:bold;font-size:13px;transition:.2s}
+.btn-edit:hover{background:#2563eb;transform:scale(1.1)}
+.btn-remove{background:#ef4444;color:#fff;border:none;width:26px;height:26px;border-radius:50%;cursor:pointer;font-weight:bold;font-size:16px;transition:.2s}
+.btn-remove:hover{background:#dc2626;transform:scale(1.1)}
+.empty-msg{color:#94a3b8;text-align:center;padding:20px;font-style:italic;grid-column:1/-1}
+.equipes-section{padding:15px}
+.section-title{background:#1e293b;color:#fff;padding:12px;text-align:center;font-weight:bold;font-size:16px;border-radius:8px 8px 0 0}
+.equipes-toolbar{background:#f1f5f9;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e2e8f0}
+.equipes-toolbar span{font-weight:bold;color:#1e293b}
+.equipes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:15px;background:#f1f5f9;border-radius:0 0 8px 8px}
+.equipe-card{border:2px solid #cbd5e1;border-radius:8px;overflow:hidden;background:#fff}
+.equipe-card-header{color:#fff;padding:10px;text-align:center;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.equipe-card-header .btn-del-eq{background:rgba(255,255,255,.3);border:none;color:#fff;width:24px;height:24px;border-radius:50%;cursor:pointer;font-weight:bold;font-size:14px}
+.equipe-card-header .btn-del-eq:hover{background:rgba(255,255,255,.5)}
+.equipe-card-body{padding:10px}
+.equipe-membro{display:flex;gap:5px;margin-bottom:6px}
+.equipe-membro select{flex:1;padding:6px;border:1px solid #e2e8f0;border-radius:4px;font-size:12px}
+.equipe-membro .btn-remove-mem{background:#ef4444;color:#fff;border:none;width:26px;border-radius:4px;cursor:pointer;font-weight:bold}
+.btn-add-mem{width:100%;background:#10b981;color:#fff;border:none;padding:8px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px;margin-top:5px}
+.btn-add-mem:hover{background:#059669}
+.c1{background:#06b6d4}.c2{background:#10b981}.c3{background:#f59e0b}.c4{background:#ef4444}
+.c5{background:#eab308}.c6{background:#8b5cf6}.c7{background:#f97316}.c8{background:#94a3b8}
+.c9{background:#0891b2}.c10{background:#059669}.c11{background:#d97706}.c12{background:#dc2626}
+.cards-section{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:15px;padding:15px}
+.card{border:2px solid #cbd5e1;border-radius:8px;overflow:hidden}
+.card-header{background:#1e293b;color:#fff;padding:10px;text-align:center;font-weight:bold;font-size:14px}
+.card-body{padding:15px;color:#1e293b;min-height:120px}
+.resumo-auto{display:flex;flex-direction:column;gap:10px}
+.resumo-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#f8fafc,#eff6ff);border:2px solid #e2e8f0;border-radius:10px;padding:12px;transition:.2s}
+.resumo-card:hover{border-color:#f97316;transform:translateX(4px)}
+.resumo-card.alerta{background:linear-gradient(135deg,#fffbeb,#fef3c7);border-color:#f59e0b}
+.resumo-icon{font-size:26px;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.resumo-dados{flex:1}
+.resumo-numero{font-size:26px;font-weight:900;color:#f97316;line-height:1}
+.resumo-numero.alerta{color:#d97706}
+.resumo-texto{font-size:11px;color:#64748b;font-weight:bold;text-transform:uppercase;margin-top:2px}
+.card-body textarea{width:100%;border:none;resize:none;font-size:13px;min-height:100px;font-family:Arial}
+.footer{background:#0d0d0d;text-align:center;padding:12px;color:#f97316;font-weight:bold;font-size:14px}
+.actions{padding:15px;display:flex;gap:10px;justify-content:center;background:#f1f5f9;flex-wrap:wrap}
+.btn{padding:12px 22px;border:none;border-radius:5px;font-weight:bold;cursor:pointer;font-size:14px;transition:.3s}
+.btn-save{background:#10b981;color:#fff}.btn-pdf{background:#dc2626;color:#fff}
+.btn-excel{background:#16a34a;color:#fff}.btn-clear{background:#64748b;color:#fff}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(0,0,0,.2)}
+@media print{.actions,.toolbar,.btn-delete,.user-bar,.aviso-colab,.btn-del-eq,.btn-remove,.btn-remove-mem,.btn-add-mem,.colab-form,.funcao-manage,.btn-edit,.equipes-toolbar{display:none!important}body{background:#fff}}
+@media(max-width:992px){.equipes-grid{grid-template-columns:repeat(2,1fr)}.cards-section{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="telaLogin">
+  <div class="login-box">
+    <div class="logo-wrap"><div class="logo-hex"></div><div class="logo-content"><div class="c1">CONECTA</div><div class="c2">POSTOS</div></div></div>
+    <h2>Controle de Obras</h2>
+    <div class="sub">SEGURANÇA • PRODUTIVIDADE</div>
+    <label>👤 Usuário</label>
+    <input type="text" id="loginUser" placeholder="Digite seu usuário" onkeypress="if(event.key==='Enter')fazerLogin()">
+    <label>🔒 Senha</label>
+    <input type="password" id="loginPass" placeholder="Digite sua senha" onkeypress="if(event.key==='Enter')fazerLogin()">
+    <button class="btn-login" onclick="fazerLogin()">Entrar →</button>
+    <div class="erro" id="erroLogin">❌ Usuário ou senha incorretos!</div>
+    <div class="dica"><b>🔑 Usuários de teste:</b><br>👨‍💼 <b>Gestor:</b> admin / admin123<br>👷 <b>Colaborador:</b> equipe / 1234</div>
+  </div>
+</div>
+
+<div id="telaApp" class="hidden">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <div class="logo-app"><div class="logo-hex"></div><div class="logo-content"><div class="c1">CONECTA</div><div class="c2">POSTOS</div></div></div>
+        <div class="header-title"><h1>CONTROLE OPERACIONAL DE OBRAS</h1><div class="subtitle">PLANEJAMENTO • ORGANIZAÇÃO • PRODUTIVIDADE • SEGURANÇA</div></div>
+      </div>
+      <div class="date-box">DATA: <input type="date" id="dataAtual"></div>
+    </div>
+    <div class="user-bar"><span id="infoUsuario">👤 Usuário</span><button onclick="logout()">🚪 Sair</button></div>
+    <div id="avisoColab" class="aviso-colab hidden">ℹ️ Você está no modo <b>Colaborador</b>. Pode editar apenas o campo <b>OBSERVAÇÕES</b> das obras.</div>
+    <div class="toolbar" id="toolbar">
+      <button class="btn-add" id="btnAdd" onclick="adicionarObra()">➕ Adicionar Obra</button>
+      <div class="limite-box">🔢 Máx. de obras: <input type="number" id="limiteObras" value="12" min="1" max="50" onchange="atualizarLimite()"></div>
+      <span class="info-obras">Total: <span id="totalObras">0</span> / <span id="maxObras">12</span></span>
+    </div>
+    <div class="alerta-conflito" id="alertaConflito">⚠️ <span id="textoConflito"></span></div>
+    <div class="alerta-venc" id="alertaVenc">📅 <span id="textoVenc"></span></div>
+    <div class="table-wrapper"><table><thead><tr id="headerRow"><th></th></tr></thead><tbody id="tableBody"></tbody></table></div>
+
+    <div class="colab-section" id="colabSection">
+      <div class="section-title">👥 CADASTRO DE COLABORADORES</div>
+      <div class="funcao-manage" id="funcaoManage">
+        <strong>🔧 Gerenciar Funções/Cargos:</strong>
+        <input type="text" id="novaFuncao" placeholder="Digite uma nova função..." onkeypress="if(event.key==='Enter')adicionarFuncao()">
+        <button class="btn-add" onclick="adicionarFuncao()">➕ Adicionar Função</button>
+      </div>
+      <div class="funcao-tags" id="funcaoTags"></div>
+      <div class="colab-form" id="colabForm">
+        <label>Nome Completo<input type="text" id="colabNome" placeholder="Ex: João Silva" onkeypress="if(event.key==='Enter')salvarColaborador()"></label>
+        <label>Função/Cargo<select id="colabFuncao"></select></label>
+        <button class="btn-add" id="btnSalvarColab" onclick="salvarColaborador()">➕ Cadastrar Colaborador</button>
+      </div>
+      <div class="colab-list" id="colabList"></div>
+    </div>
+
+    <div class="equipes-section">
+      <div class="section-title">👷 COMPOSIÇÃO DAS EQUIPES</div>
+      <div class="equipes-toolbar">
+        <span id="totalEquipes">0 equipes cadastradas</span>
+        <button class="btn-add" id="btnAddEquipe" onclick="adicionarEquipe()">➕ Adicionar Equipe</button>
+      </div>
+      <div class="equipes-grid" id="equipesGrid"></div>
+    </div>
+
+    <div class="cards-section">
+      <div class="card"><div class="card-header">📊 RESUMO GERAL (AUTOMÁTICO)</div><div class="card-body">
+        <div class="resumo-auto">
+          <div class="resumo-card"><div class="resumo-icon">🏗️</div><div class="resumo-dados"><div class="resumo-numero" id="contObras">0</div><div class="resumo-texto">Obras Ativas</div></div></div>
+          <div class="resumo-card"><div class="resumo-icon">👥</div><div class="resumo-dados"><div class="resumo-numero" id="contColab">0</div><div class="resumo-texto">Colaboradores</div></div></div>
+          <div class="resumo-card"><div class="resumo-icon">🚐</div><div class="resumo-dados"><div class="resumo-numero" id="contVeic">0</div><div class="resumo-texto">Veículos</div></div></div>
+          <div class="resumo-card alerta"><div class="resumo-icon">📅</div><div class="resumo-dados"><div class="resumo-numero alerta" id="contVenc">0</div><div class="resumo-texto">Estadias Vencendo (≤3 dias)</div></div></div>
+        </div>
+      </div></div>
+      <div class="card"><div class="card-header">RESUMO DOS SERVIÇOS</div><div class="card-body"><textarea id="resumoServicos" placeholder="Descreva os serviços do dia..."></textarea></div></div>
+      <div class="card"><div class="card-header">OBSERVAÇÕES GERAIS</div><div class="card-body"><textarea id="obsGerais" placeholder="Anotações importantes..."></textarea></div></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-save" onclick="salvarDados()">💾 Salvar</button>
+      <button class="btn btn-pdf" onclick="exportarPDF()">📄 Exportar PDF</button>
+      <button class="btn btn-excel" onclick="exportarExcel()">📊 Exportar Excel</button>
+      <button class="btn btn-clear" id="btnClear" onclick="limparTudo()">🗑️ Limpar</button>
+    </div>
+    <div class="footer">⚠️ SEGURANÇA É RESPONSABILIDADE DE TODOS! ⚠️</div>
+  </div>
+</div>
+
+<script>
+const USUARIOS = {
+  'admin':  { senha: 'admin123', nome: 'Gestor',      perfil: 'gestor' },
+  'equipe': { senha: '1234',     nome: 'Colaborador', perfil: 'colaborador' }
+};
+function fazerLogin(){
+  const u = document.getElementById('loginUser').value.trim().toLowerCase();
+  const p = document.getElementById('loginPass').value;
+  const erro = document.getElementById('erroLogin');
+  if(USUARIOS[u] && USUARIOS[u].senha === p){
+    sessionStorage.setItem('logado','true');
+    sessionStorage.setItem('perfil',USUARIOS[u].perfil);
+    sessionStorage.setItem('nome',USUARIOS[u].nome);
+    location.reload();
+  } else { erro.classList.add('show'); setTimeout(()=>erro.classList.remove('show'),3000); }
+}
+function logout(){ if(confirm('Deseja sair?')){ sessionStorage.clear(); location.reload(); } }
+
+const LINHAS = [
+  { label: 'NOME DA OBRA', tipo: 'text' },
+  { label: 'CIDADE', tipo: 'text' },
+  { label: 'DATA DE INÍCIO', tipo: 'date' },
+  { label: 'DATA DE TÉRMINO', tipo: 'date' },
+  { label: 'STATUS', tipo: 'status' },
+  { label: 'ESTADIA', tipo: 'estadia', classe: 'estadia-row' },
+  { label: 'VENC. ESTADIA', tipo: 'vencimento', classe: 'venc-row' },
+  { label: 'VEÍCULO', tipo: 'text' },
+  { label: 'RESPONSÁVEL', tipo: 'text' },
+  { label: 'Nº DA EQUIPE', tipo: 'equipe', classe: 'equipe-row' },
+  { label: 'OBSERVAÇÕES', tipo: 'textarea', editavelColaborador: true }
+];
+let numObras = 6, maxObras = 12;
+let equipes = [], colaboradores = [], funcoes = [], nextColabId = 1, nextEquipeId = 1;
+let editandoColabId = null;
+let isGestor = false, nomeUsuario = 'Usuário';
+const CORES = ['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11','c12'];
+function corEquipe(i){ return CORES[i % CORES.length]; }
+
+function adicionarFuncao(){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode gerenciar funções!'); return; }
+  const inp = document.getElementById('novaFuncao');
+  const nome = inp.value.trim();
+  if(!nome){ alert('⚠️ Digite o nome da função!'); return; }
+  if(funcoes.includes(nome)){ alert('⚠️ Esta função já existe!'); return; }
+  funcoes.push(nome); inp.value=''; inp.focus(); renderFuncoes();
+}
+function removerFuncao(nome){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode remover funções!'); return; }
+  if(!confirm(`Remover a função "${nome}"?`)) return;
+  funcoes = funcoes.filter(f=>f!==nome); renderFuncoes();
+}
+function renderFuncoes(){
+  const tags = document.getElementById('funcaoTags');
+  if(funcoes.length===0){ tags.innerHTML = '<span style="color:#94a3b8;font-style:italic;font-size:12px">Nenhuma função cadastrada. Adicione acima! 👆</span>'; }
+  else { tags.innerHTML = funcoes.map(f=>`<div class="funcao-tag">${f}${isGestor?`<button onclick="removerFuncao('${f.replace(/'/g,"\\'")}')" title="Remover">×</button>`:''}</div>`).join(''); }
+  const sel = document.getElementById('colabFuncao');
+  sel.innerHTML = funcoes.length===0 ? '<option value="">-- Cadastre uma função primeiro --</option>' : funcoes.map(f=>`<option value="${f}">${f}</option>`).join('');
+}
+
+function salvarColaborador(){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode cadastrar colaboradores!'); return; }
+  const nome = document.getElementById('colabNome').value.trim();
+  const funcao = document.getElementById('colabFuncao').value;
+  if(!nome){ alert('⚠️ Digite o nome do colaborador!'); return; }
+  if(!funcao){ alert('⚠️ Cadastre e selecione uma função primeiro!'); return; }
+  if(editandoColabId){
+    const c = colaboradores.find(x=>x.id===editandoColabId);
+    if(c){ c.nome = nome; c.funcao = funcao; }
+    editandoColabId = null;
+    document.getElementById('btnSalvarColab').textContent = '➕ Cadastrar Colaborador';
+  } else { colaboradores.push({ id: nextColabId++, nome, funcao }); }
+  document.getElementById('colabNome').value = '';
+  document.getElementById('colabNome').focus();
+  renderColaboradores(); renderEquipes(); atualizarResumo();
+}
+function editarColaborador(id){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode editar colaboradores!'); return; }
+  const c = colaboradores.find(x=>x.id===id);
+  if(c){
+    document.getElementById('colabNome').value = c.nome;
+    document.getElementById('colabFuncao').value = c.funcao;
+    editandoColabId = id;
+    document.getElementById('btnSalvarColab').textContent = '💾 Salvar Alteração';
+    document.getElementById('colabNome').focus();
+  }
+}
+function removerColaborador(id){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode remover colaboradores!'); return; }
+  if(!confirm('Remover este colaborador?')) return;
+  colaboradores = colaboradores.filter(c=>c.id!==id);
+  equipes.forEach(eq=>{ eq.membros = eq.membros.filter(m=>m!==id); });
+  renderColaboradores(); renderEquipes(); atualizarResumo();
+}
+function renderColaboradores(){
+  const lista = document.getElementById('colabList');
+  if(colaboradores.length===0){ lista.innerHTML = '<div class="empty-msg">Nenhum colaborador cadastrado. Adicione o primeiro acima! 👆</div>'; return; }
+  lista.innerHTML = colaboradores.map(c=>`<div class="colab-item"><div class="colab-info"><div class="colab-nome">👤 ${c.nome}</div><div class="colab-funcao">🔧 ${c.funcao}</div></div>${isGestor?`<div class="colab-acoes"><button class="btn-edit" onclick="editarColaborador(${c.id})" title="Editar">✎</button><button class="btn-remove" onclick="removerColaborador(${c.id})" title="Remover">×</button></div>`:''}</div>`).join('');
+}
+
+function adicionarEquipe(){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode adicionar equipes!'); return; }
+  equipes.push({ id: nextEquipeId++, membros: [] }); renderEquipes(); renderTabela();
+}
+function removerEquipe(id){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode remover equipes!'); return; }
+  if(!confirm('Remover esta equipe?')) return;
+  equipes = equipes.filter(e=>e.id!==id);
+  const valores = capturarValores(); renderTabela(); restaurarValores(valores); renderEquipes();
+}
+function addMembroEquipe(eqId){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode adicionar membros!'); return; }
+  const eq = equipes.find(e=>e.id===eqId); if(eq) eq.membros.push(null); renderEquipes();
+}
+function removeMembroEquipe(eqId, idx){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode remover membros!'); return; }
+  const eq = equipes.find(e=>e.id===eqId); if(eq){ eq.membros.splice(idx,1); renderEquipes(); }
+}
+function setMembroEquipe(eqId, idx, colabId){
+  const eq = equipes.find(e=>e.id===eqId);
+  if(eq){ eq.membros[idx] = colabId ? parseInt(colabId) : null; document.querySelectorAll('.equipe-num-input').forEach(s=>atualizarTipEquipe(s)); }
+}
+function renderEquipes(){
+  const grid = document.getElementById('equipesGrid');
+  document.getElementById('totalEquipes').textContent = `${equipes.length} equipe${equipes.length!==1?'s':''} cadastrada${equipes.length!==1?'s':''}`;
+  if(equipes.length===0){ grid.innerHTML = '<div class="empty-msg">Nenhuma equipe criada. Clique em "➕ Adicionar Equipe" para começar!</div>'; renderTabela(); return; }
+  grid.innerHTML = equipes.map((eq,idx)=>{
+    const cor = corEquipe(idx);
+    const membrosHtml = eq.membros.map((m,i)=>{
+      const opts = '<option value="">-- Selecionar --</option>' + colaboradores.map(c=>`<option value="${c.id}" ${c.id===m?'selected':''}>${c.nome} (${c.funcao})</option>`).join('');
+      return `<div class="equipe-membro"><select onchange="setMembroEquipe(${eq.id},${i},this.value)" ${!isGestor?'disabled':''}>${opts}</select>${isGestor?`<button class="btn-remove-mem" onclick="removeMembroEquipe(${eq.id},${i})">×</button>`:''}</div>`;
+    }).join('');
+    return `<div class="equipe-card"><div class="equipe-card-header ${cor}"><span>EQUIPE ${idx+1}</span>${isGestor?`<button class="btn-del-eq" onclick="removerEquipe(${eq.id})" title="Excluir equipe">×</button>`:''}</div><div class="equipe-card-body">${membrosHtml}${isGestor?`<button class="btn-add-mem" onclick="addMembroEquipe(${eq.id})">➕ Adicionar Membro</button>`:''}</div></div>`;
+  }).join('');
+}
+function nomesEquipe(idxEquipe){
+  const eq = equipes[idxEquipe];
+  if(!eq) return '';
+  return eq.membros.map(mid=>{ const c = colaboradores.find(x=>x.id===mid); return c?c.nome:''; }).filter(n=>n).join(', ');
+}
+
+// 📊 CONTADORES (inclui estadias vencendo)
+function atualizarResumo(){
+  document.getElementById('contColab').textContent = colaboradores.length;
+  const rows = document.querySelectorAll('#tableBody tr');
+  let obrasAtivas = 0, veiculosSet = new Set(), vencendo = 0;
+  if(rows.length){
+    const idxStatus = LINHAS.findIndex(l=>l.label==='STATUS');
+    const idxVeic = LINHAS.findIndex(l=>l.label==='VEÍCULO');
+    const idxVenc = LINHAS.findIndex(l=>l.tipo==='vencimento');
+    const statusCells = rows[idxStatus]?.querySelectorAll('select');
+    if(statusCells){ statusCells.forEach(s=>{ if(s.value.includes('Em andamento')) obrasAtivas++; }); }
+    const veicCells = rows[idxVeic]?.querySelectorAll('input');
+    if(veicCells){ veicCells.forEach(v=>{ const val=v.value.trim(); if(val) veiculosSet.add(val.toLowerCase()); }); }
+    // Estadias vencendo (vencidas + vence hoje + ≤3 dias)
+    const hoje = new Date(); hoje.setHours(0,0,0,0);
+    const vencCells = rows[idxVenc]?.querySelectorAll('.venc-input');
+    if(vencCells){ vencCells.forEach(v=>{ if(v.value){ const dt=new Date(v.value+'T00:00:00'); const diff=Math.round((dt-hoje)/(1000*60*60*24)); if(diff<=3) vencendo++; } }); }
+  }
+  document.getElementById('contObras').textContent = obrasAtivas;
+  document.getElementById('contVeic').textContent = veiculosSet.size;
+  document.getElementById('contVenc').textContent = vencendo;
+}
+
+// 📅 VERIFICA VENCIMENTOS (cores + alerta)
+function verificarVencimentos(){
+  const rows = document.querySelectorAll('#tableBody tr');
+  const idxVenc = LINHAS.findIndex(l=>l.tipo==='vencimento');
+  if(idxVenc<0 || !rows[idxVenc]) return;
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const inputs = rows[idxVenc].querySelectorAll('.venc-input');
+  let alertas = [];
+  inputs.forEach((inp,col)=>{
+    inp.classList.remove('venc-vencido','venc-hoje','venc-proximo');
+    inp.title = '';
+    if(inp.value){
+      const dt = new Date(inp.value+'T00:00:00');
+      const diff = Math.round((dt-hoje)/(1000*60*60*24));
+      const obraNum = 'OBRA '+String(col+1).padStart(2,'0');
+      if(diff<0){ inp.classList.add('venc-vencido'); inp.title='⚠️ VENCIDA há '+Math.abs(diff)+' dia(s)!'; alertas.push(`${obraNum}: VENCIDA (${Math.abs(diff)}d)`); }
+      else if(diff===0){ inp.classList.add('venc-hoje'); inp.title='⚠️ Vence HOJE!'; alertas.push(`${obraNum}: vence HOJE`); }
+      else if(diff<=3){ inp.classList.add('venc-proximo'); inp.title='⏰ Vence em '+diff+' dia(s)'; alertas.push(`${obraNum}: ${diff}d`); }
+    }
+  });
+  const a = document.getElementById('alertaVenc');
+  if(alertas.length>0){ document.getElementById('textoVenc').textContent = 'ESTADIAS VENCENDO! '+alertas.join(' | '); a.classList.add('show'); }
+  else a.classList.remove('show');
+  atualizarResumo();
+}
+
+function renderTabela(){
+  const header = document.getElementById('headerRow');
+  const body = document.getElementById('tableBody');
+  const valores = capturarValores();
+  header.innerHTML = '<th></th>';
+  for(let i=1;i<=numObras;i++){
+    const btnDel = isGestor ? `<button class="btn-delete" onclick="excluirObra(${i})" title="Excluir obra">×</button>` : '';
+    header.innerHTML += `<th><div class="obra-header"><span>OBRA ${String(i).padStart(2,'0')}</span>${btnDel}</div></th>`;
+  }
+  body.innerHTML = '';
+  LINHAS.forEach(linha=>{
+    const tr = document.createElement('tr');
+    if(linha.classe) tr.className = linha.classe;
+    let html = `<td class="row-label">${linha.label}</td>`;
+    for(let i=0;i<numObras;i++){
+      const editavel = isGestor || linha.editavelColaborador;
+      html += `<td>${gerarCampo(linha.tipo, editavel)}</td>`;
+    }
+    tr.innerHTML = html;
+    body.appendChild(tr);
+  });
+  document.getElementById('totalObras').textContent = numObras;
+  document.getElementById('maxObras').textContent = maxObras;
+  restaurarValores(valores); atualizarBotaoAdd();
+  document.querySelectorAll('#tableBody tr').forEach((row,r)=>{
+    if(LINHAS[r].label==='STATUS' || LINHAS[r].label==='VEÍCULO'){
+      row.querySelectorAll('input,select').forEach(el=>{ el.addEventListener('change',atualizarResumo); el.addEventListener('input',atualizarResumo); });
+    }
+  });
+  document.querySelectorAll('.venc-input').forEach(inp=>{ inp.addEventListener('change',verificarVencimentos); });
+  document.querySelectorAll('.equipe-num-input').forEach(s=>{ s.addEventListener('change',function(){ atualizarTipEquipe(this); verificarConflitoEquipes(); }); });
+  atualizarResumo(); verificarVencimentos();
+}
+function atualizarTipEquipe(select){
+  const td = select.closest('td');
+  let tip = td.querySelector('.equipe-membros-tip');
+  if(!tip){ tip = document.createElement('div'); tip.className='equipe-membros-tip'; td.appendChild(tip); }
+  const val = parseInt(select.value);
+  if(val){ const nomes = nomesEquipe(val-1); tip.textContent = nomes ? '👥 '+nomes : '⚠️ Equipe sem membros'; }
+  else tip.textContent = '';
+}
+function gerarCampo(tipo, editavel=true){
+  const d = editavel ? '' : 'disabled';
+  switch(tipo){
+    case 'text': return `<input type="text" ${d}>`;
+    case 'date': return `<input type="date" ${d}>`;
+    case 'vencimento': return `<input type="date" class="venc-input" ${d}>`;
+    case 'textarea': return `<textarea placeholder="Obs. da obra..." ${d}></textarea>`;
+    case 'status': return `<select ${d}><option></option><option>🟢 Em andamento</option><option>🟡 Pausada</option><option>🔵 Planejada</option><option>✅ Concluída</option></select>`;
+    case 'estadia': return `<select ${d}><option></option><option>🏨 Hotel</option><option>🏠 Pousada</option><option>🏢 Alojamento</option><option>🚐 Retorno diário</option><option>🏡 Casa alugada</option><option>❌ Sem estadia</option></select>`;
+    case 'equipe':
+      let o = '<option value="">-- Selecionar --</option>';
+      equipes.forEach((_,i)=>o+=`<option value="${i+1}">Equipe ${i+1}</option>`);
+      return `<select class="equipe-num-input" ${d}>${o}</select>`;
+    default: return `<input type="text" ${d}>`;
+  }
+}
+function capturarValores(){
+  const v = [];
+  document.querySelectorAll('#tableBody tr').forEach((row,r)=>{
+    v[r] = [];
+    row.querySelectorAll('input,select,textarea').forEach((c,i)=>v[r][i]=c.value);
+  });
+  return v;
+}
+function restaurarValores(valores){
+  document.querySelectorAll('#tableBody tr').forEach((row,r)=>{
+    if(valores[r]){ row.querySelectorAll('input,select,textarea').forEach((c,i)=>{ if(valores[r][i]!==undefined) c.value = valores[r][i]; }); }
+  });
+  document.querySelectorAll('.equipe-num-input').forEach(s=>atualizarTipEquipe(s));
+  verificarConflitoEquipes(); verificarVencimentos();
+}
+function atualizarLimite(){
+  let v = parseInt(document.getElementById('limiteObras').value);
+  if(v<1) v=1; if(v>50) v=50; maxObras = v;
+  document.getElementById('limiteObras').value = v;
+  if(numObras>maxObras){
+    if(confirm(`O limite (${maxObras}) é menor que as obras atuais (${numObras}). Remover excedentes?`)){ numObras = maxObras; renderTabela(); }
+    else { maxObras = numObras; document.getElementById('limiteObras').value = numObras; }
+  }
+  document.getElementById('maxObras').textContent = maxObras; atualizarBotaoAdd();
+}
+function atualizarBotaoAdd(){
+  const b = document.getElementById('btnAdd');
+  if(numObras>=maxObras){ b.disabled=true; b.textContent='🚫 Limite atingido'; }
+  else { b.disabled=false; b.textContent='➕ Adicionar Obra'; }
+}
+function adicionarObra(){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode adicionar obras!'); return; }
+  if(numObras>=maxObras){ alert(`🚫 Limite máximo de ${maxObras} obras atingido!`); return; }
+  numObras++; renderTabela();
+}
+function excluirObra(col){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode excluir obras!'); return; }
+  if(numObras<=1){ alert('⚠️ Necessário ter pelo menos 1 obra!'); return; }
+  if(!confirm(`Excluir OBRA ${String(col).padStart(2,'0')}?`)) return;
+  const v = capturarValores(); v.forEach(l=>l.splice(col-1,1));
+  numObras--; renderTabela(); restaurarValores(v);
+}
+function verificarConflitoEquipes(){
+  const sels = document.querySelectorAll('.equipe-num-input');
+  const cont = {};
+  sels.forEach(s=>s.classList.remove('equipe-conflito'));
+  sels.forEach((s,i)=>{ if(s.value){ if(!cont[s.value]) cont[s.value]=[]; cont[s.value].push({sel:s, obra:i+1}); } });
+  let conflitos = [];
+  for(let eq in cont){
+    if(cont[eq].length>1){
+      const obras = cont[eq].map(c=>`OBRA ${String(c.obra).padStart(2,'0')}`);
+      conflitos.push(`Equipe ${eq}: ${obras.join(', ')}`);
+      cont[eq].forEach(c=>c.sel.classList.add('equipe-conflito'));
+    }
+  }
+  const a = document.getElementById('alertaConflito');
+  if(conflitos.length>0){ document.getElementById('textoConflito').textContent = 'EQUIPE DUPLICADA! ' + conflitos.join(' | '); a.classList.add('show'); }
+  else a.classList.remove('show');
+}
+function aplicarPermissoes(){
+  document.getElementById('infoUsuario').textContent = `👤 ${nomeUsuario} (${isGestor?'Gestor':'Colaborador'})`;
+  if(!isGestor){
+    document.getElementById('toolbar').style.display = 'none';
+    document.getElementById('btnClear').style.display = 'none';
+    document.getElementById('btnAddEquipe').style.display = 'none';
+    document.getElementById('colabSection').style.display = 'none';
+    document.getElementById('avisoColab').classList.remove('hidden');
+    ['resumoServicos','obsGerais'].forEach(id=>{ const e = document.getElementById(id); if(e){ e.disabled=true; e.style.background='#f1f5f9'; } });
+    document.getElementById('dataAtual').disabled = true;
+  } else {
+    document.getElementById('toolbar').style.display = 'flex';
+    document.getElementById('colabSection').style.display = 'block';
+    document.getElementById('btnAddEquipe').style.display = 'inline-block';
+    document.getElementById('btnClear').style.display = 'inline-block';
+  }
+}
+function salvarDados(){
+  const d = {
+    numObras, maxObras, tabela: capturarValores(), equipes, colaboradores, funcoes, nextColabId, nextEquipeId,
+    resumoServicos: document.getElementById('resumoServicos').value, obsGerais: document.getElementById('obsGerais').value, data: document.getElementById('dataAtual').value
+  };
+  localStorage.setItem('conectaObras', JSON.stringify(d));
+  alert('✅ Dados salvos com sucesso!');
+}
+function carregarDados(){
+  const d = JSON.parse(localStorage.getItem('conectaObras'));
+  if(d){
+    numObras = d.numObras || 6; maxObras = d.maxObras || 12;
+    equipes = d.equipes || []; colaboradores = d.colaboradores || [];
+    funcoes = d.funcoes || [];
+    nextColabId = d.nextColabId || 1; nextEquipeId = d.nextEquipeId || 1;
+    document.getElementById('limiteObras').value = maxObras;
+    renderFuncoes(); renderColaboradores(); renderEquipes(); renderTabela(); restaurarValores(d.tabela);
+    document.getElementById('resumoServicos').value = d.resumoServicos||'';
+    document.getElementById('obsGerais').value = d.obsGerais||'';
+    if(d.data) document.getElementById('dataAtual').value = d.data;
+  } else { renderFuncoes(); renderTabela(); renderColaboradores(); renderEquipes(); }
+  aplicarPermissoes(); atualizarResumo(); verificarVencimentos();
+}
+function limparTudo(){
+  if(!isGestor){ alert('🚫 Apenas o gestor pode limpar os dados!'); return; }
+  if(confirm('⚠️ Limpar TODOS os dados (obras, equipes, colaboradores e funções)?')){
+    localStorage.removeItem('conectaObras');
+    numObras=6; maxObras=12; equipes=[]; colaboradores=[]; funcoes=[]; nextColabId=1; nextEquipeId=1; editandoColabId=null;
+    document.getElementById('limiteObras').value=12;
+    renderFuncoes(); renderColaboradores(); renderEquipes(); renderTabela();
+    document.getElementById('resumoServicos').value='';
+    document.getElementById('obsGerais').value='';
+    document.getElementById('dataAtual').valueAsDate = new Date();
+    atualizarResumo(); verificarVencimentos();
+  }
+}
+function gerarLogoBase64(){
+  const c = document.createElement('canvas'); c.width=200; c.height=200;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle='#0d0d0d'; ctx.beginPath();
+  const pts=[[50,10],[150,10],[195,100],[150,190],[50,190],[5,100]];
+  ctx.moveTo(pts[0][0],pts[0][1]); pts.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#f97316'; ctx.lineWidth=4; ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.font='bold 26px Arial'; ctx.textAlign='center'; ctx.fillText('CONECTA',100,100);
+  ctx.fillStyle='#f97316'; ctx.font='italic bold 26px Arial'; ctx.fillText('POSTOS',100,130);
+  return c.toDataURL('image/png');
+}
+// Status do vencimento p/ relatórios
+function statusVenc(valor){
+  if(!valor) return {txt:'',cor:null};
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const dt = new Date(valor+'T00:00:00');
+  const diff = Math.round((dt-hoje)/(1000*60*60*24));
+  const dataFmt = valor.split('-').reverse().join('/');
+  if(diff<0) return {txt:dataFmt+' (VENCIDA)', cor:[239,68,68]};
+  if(diff===0) return {txt:dataFmt+' (HOJE!)', cor:[249,115,22]};
+  if(diff<=3) return {txt:dataFmt+' ('+diff+'d)', cor:[234,179,8]};
+  return {txt:dataFmt, cor:null};
+}
+function exportarPDF(){
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF('landscape','mm','a4');
+  doc.addImage(gerarLogoBase64(),'PNG',14,8,22,22);
+  doc.setFontSize(18); doc.setTextColor(13,13,13); doc.text('CONTROLE OPERACIONAL DE OBRAS',42,18);
+  doc.setFontSize(9); doc.setTextColor(249,115,22); doc.text('PLANEJAMENTO • ORGANIZAÇÃO • PRODUTIVIDADE • SEGURANÇA',42,25);
+  doc.setTextColor(0,0,0); doc.setFontSize(10);
+  const dv = document.getElementById('dataAtual').value;
+  doc.text('Data: '+(dv?dv.split('-').reverse().join('/'):'___'),240,18);
+  const head=[['']];
+  for(let i=1;i<=numObras;i++) head[0].push('OBRA '+String(i).padStart(2,'0'));
+  const valores = capturarValores();
+  const idxVenc = LINHAS.findIndex(l=>l.tipo==='vencimento');
+  const body = LINHAS.map((l,i)=>{
+    const r=[l.label];
+    for(let j=1;j<=numObras;j++){
+      let val=valores[i][j]||'';
+      if(l.tipo==='equipe'&&val){ const nm=nomesEquipe(parseInt(val)-1); val='Equipe '+val+(nm?' ('+nm+')':''); }
+      else if(l.tipo==='vencimento'&&val){ val=statusVenc(val).txt; }
+      else if(l.tipo==='date'&&val){ val=val.split('-').reverse().join('/'); }
+      r.push(val);
+    }
+    return r;
+  });
+  doc.autoTable({head,body,startY:35,theme:'grid',headStyles:{fillColor:[30,41,59],textColor:255,fontSize:8},styles:{fontSize:7,cellPadding:2},columnStyles:{0:{fillColor:[30,41,59],textColor:255,fontStyle:'bold'}},
+    didParseCell:function(data){
+      // Destaque para a linha de vencimento
+      if(data.section==='body' && data.row.index===idxVenc && data.column.index>0){
+        const valOrig = valores[idxVenc][data.column.index];
+        const st = statusVenc(valOrig);
+        if(st.cor){ data.cell.styles.fillColor = st.cor; data.cell.styles.textColor = [255,255,255]; data.cell.styles.fontStyle='bold'; }
+      }
+    }
+  });
+  let y = doc.lastAutoTable.finalY+8;
+  doc.setFontSize(12); doc.setTextColor(30,41,59); doc.text('COMPOSIÇÃO DAS EQUIPES',14,y); y+=5;
+  const eqB = equipes.map((eq,i)=>{
+    const nomes = eq.membros.map(mid=>{ const c = colaboradores.find(x=>x.id===mid); return c?`${c.nome} (${c.funcao})`:''; }).filter(n=>n).join(', ');
+    return [`Equipe ${i+1}`, nomes];
+  });
+  if(eqB.length>0){ doc.autoTable({body:eqB,startY:y,theme:'grid',styles:{fontSize:7,cellPadding:2},columnStyles:{0:{fillColor:[249,115,22],textColor:255,fontStyle:'bold',cellWidth:30}}}); y = doc.lastAutoTable.finalY+8; }
+  doc.setFontSize(9); doc.setTextColor(0,0,0);
+  doc.text(`Obras Ativas: ${document.getElementById('contObras').textContent}  |  Colaboradores: ${document.getElementById('contColab').textContent}  |  Veículos: ${document.getElementById('contVeic').textContent}  |  Estadias Vencendo: ${document.getElementById('contVenc').textContent}`,14,y);
+  doc.setTextColor(249,115,22); doc.setFontSize(10); doc.text('SEGURANCA E RESPONSABILIDADE DE TODOS!',14,doc.internal.pageSize.height-8);
+  doc.save(`ControleObras_${dv||'sem-data'}.pdf`);
+}
+function exportarExcel(){
+  const wb = XLSX.utils.book_new();
+  const valores = capturarValores();
+  const aoa = [['CONTROLE OPERACIONAL DE OBRAS - CONECTA POSTOS'],[]];
+  const h = ['']; for(let i=1;i<=numObras;i++) h.push('OBRA '+String(i).padStart(2,'0')); aoa.push(h);
+  LINHAS.forEach((l,i)=>{
+    const r=[l.label];
+    for(let j=1;j<=numObras;j++){
+      let val=valores[i][j]||'';
+      if(l.tipo==='equipe'&&val){ const nm=nomesEquipe(parseInt(val)-1); val='Equipe '+val+(nm?' ('+nm+')':''); }
+      else if(l.tipo==='vencimento'&&val){ val=statusVenc(val).txt; }
+      else if(l.tipo==='date'&&val){ val=val.split('-').reverse().join('/'); }
+      r.push(val);
+    }
+    aoa.push(r);
+  });
+  const ws1 = XLSX.utils.aoa_to_sheet(aoa); ws1['!cols']=[{wch:18},...Array(numObras).fill({wch:24})];
+  XLSX.utils.book_append_sheet(wb,ws1,'Obras');
+  const eqAoa = [['COMPOSIÇÃO DAS EQUIPES'],[],['Equipe','Colaboradores']];
+  equipes.forEach((eq,i)=>{ const nomes = eq.membros.map(mid=>{ const c = colaboradores.find(x=>x.id===mid); return c?`${c.nome} (${c.funcao})`:''; }).filter(n=>n).join(', '); eqAoa.push([`Equipe ${i+1}`, nomes]); });
+  const ws2 = XLSX.utils.aoa_to_sheet(eqAoa); ws2['!cols']=[{wch:12},{wch:60}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Equipes');
+  const colabAoa = [['COLABORADORES CADASTRADOS'],[],['Nome','Função']];
+  colaboradores.forEach(c=>colabAoa.push([c.nome,c.funcao]));
+  const ws3 = XLSX.utils.aoa_to_sheet(colabAoa); ws3['!cols']=[{wch:30},{wch:20}];
+  XLSX.utils.book_append_sheet(wb,ws3,'Colaboradores');
+  const resAoa = [['RESUMO GERAL'],[],['Obras Ativas',document.getElementById('contObras').textContent],['Colaboradores',document.getElementById('contColab').textContent],['Veículos',document.getElementById('contVeic').textContent],['Estadias Vencendo (≤3 dias)',document.getElementById('contVenc').textContent],[],['Resumo dos Serviços',document.getElementById('resumoServicos').value||''],['Observações Gerais',document.getElementById('obsGerais').value||'']];
+  const ws4 = XLSX.utils.aoa_to_sheet(resAoa); ws4['!cols']=[{wch:28},{wch:50}];
+  XLSX.utils.book_append_sheet(wb,ws4,'Resumo');
+  const dv = document.getElementById('dataAtual').value;
+  XLSX.writeFile(wb,`ControleObras_${dv||'sem-data'}.xlsx`);
+}
+
+window.onload = function(){
+  if(sessionStorage.getItem('logado')==='true'){
+    isGestor = sessionStorage.getItem('perfil') === 'gestor';
+    nomeUsuario = sessionStorage.getItem('nome') || 'Usuário';
+    document.getElementById('telaLogin').classList.add('hidden');
+    document.getElementById('telaApp').classList.remove('hidden');
+    document.getElementById('dataAtual').valueAsDate = new Date();
+    carregarDados();
+  }
+};
+</script>
+</body>
+</html>
